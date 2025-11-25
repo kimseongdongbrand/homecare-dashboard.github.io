@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>(주)홈케어 깨끗한집 - 배관 스케일링 예약</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #00AEEF 0%, #0088CC 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #00AEEF 0%, #0088CC 100%); color: white; padding: 40px 30px 30px; text-align: center; }
+        .form-container { padding: 40px 30px; }
+        .form-group { margin-bottom: 25px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #333; font-size: 14px; }
+        input[type="text"], input[type="tel"], textarea { width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 15px; font-family: inherit; }
+        input:focus, textarea:focus { outline: none; border-color: #00AEEF; box-shadow: 0 0 0 3px rgba(0, 174, 239, 0.1); }
+        .date-selector { background: #f0faff; border: 3px solid #00AEEF; border-radius: 12px; padding: 20px; cursor: pointer; text-align: center; transition: all 0.3s; }
+        .date-selector:hover { background: #e0f5ff; transform: scale(1.02); }
+        .date-selector.disabled { background: #f5f5f5; border-color: #ccc; cursor: not-allowed; opacity: 0.6; }
+        .date-selector-text { font-size: 22px; font-weight: 700; color: #00AEEF; }
+        .date-selector-placeholder { color: #999; }
+        .service-options { display: flex; flex-direction: column; gap: 15px; }
+        .service-card { border: 2px solid #e0e0e0; border-radius: 12px; padding: 20px; cursor: pointer; position: relative; transition: all 0.3s; }
+        .service-card:hover { border-color: #00AEEF; transform: translateY(-2px); }
+        .service-card.selected { border-color: #00AEEF; background: #f0faff; }
+        .service-card.disabled { background: #f5f5f5; border-color: #ddd; cursor: not-allowed; opacity: 0.5; }
+        .service-content { display: flex; justify-content: space-between; align-items: center; padding-left: 40px; }
+        .service-name { font-size: 16px; font-weight: 600; }
+        .checkmark { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); height: 24px; width: 24px; border: 2px solid #ddd; border-radius: 50%; }
+        .service-card.selected .checkmark { background: #00AEEF; border-color: #00AEEF; }
+        .service-card.selected .checkmark:after { content: ""; position: absolute; display: block; left: 7px; top: 3px; width: 6px; height: 12px; border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+        .submit-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #00AEEF 0%, #0088CC 100%); color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: 600; cursor: pointer; margin-top: 10px; transition: all 0.3s; }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 174, 239, 0.4); }
+        .required { color: #e74c3c; }
+        .success-message { display: none; background: #d4edda; color: #155724; padding: 20px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #c3e6cb; text-align: center; font-weight: 700; font-size: 18px; }
+        .success-message.show { display: block; animation: slideDown 0.3s ease-out; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        .price-summary { background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); color: white; padding: 20px; border-radius: 12px; margin-top: 20px; margin-bottom: 20px; }
+        .price-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 16px; }
+        .price-row:last-child { margin-bottom: 0; border-top: 2px solid rgba(255,255,255,0.3); padding-top: 10px; font-size: 20px; font-weight: 900; }
+        .price-label { opacity: 0.9; }
+        .price-value { font-weight: 700; }
+        .company-info { background: #f8f9fa; padding: 20px; border-radius: 12px; margin-bottom: 25px; border: 1px solid #e0e0e0; }
+        .company-info-title { font-size: 14px; font-weight: 700; color: #333; margin-bottom: 12px; }
+        .company-links { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; }
+        .company-link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: white; border: 2px solid #e0e0e0; border-radius: 8px; text-decoration: none; color: #333; font-size: 13px; font-weight: 600; transition: all 0.3s; }
+        .company-link:hover { border-color: #00AEEF; background: #f0faff; }
+        .process-info { font-size: 12px; color: #666; line-height: 1.6; }
+        .process-step { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .step-num { background: #00AEEF; color: white; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+        .calendar-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.6); z-index: 1000; justify-content: center; align-items: center; padding: 20px; }
+        .calendar-modal.show { display: flex; }
+        .calendar-container { background: white; border-radius: 20px; padding: 30px; max-width: 450px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .calendar-nav-btn { width: 50px; height: 50px; border: none; background: #00AEEF; color: white; font-size: 24px; border-radius: 10px; cursor: pointer; transition: all 0.3s; }
+        .calendar-nav-btn:hover { background: #0088CC; }
+        .calendar-title { font-size: 24px; font-weight: 700; color: #333; }
+        .calendar-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 10px; }
+        .calendar-weekday { text-align: center; font-weight: 600; color: #666; padding: 10px 0; font-size: 14px; }
+        .calendar-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+        .calendar-day { aspect-ratio: 1; border: 2px solid #e0e0e0; background: white; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; cursor: pointer; transition: all 0.3s; position: relative; }
+        .calendar-day:hover:not(.disabled):not(.empty):not(.full) { background: #00AEEF; color: white; border-color: #00AEEF; }
+        .calendar-day.today { border-color: #f39c12; background: #fff3cd; }
+        .calendar-day.selected { background: #00AEEF; color: white; border-color: #00AEEF; }
+        .calendar-day.disabled { color: #ccc; cursor: not-allowed; background: #f5f5f5; }
+        .calendar-day.full { color: #e74c3c; cursor: not-allowed; background: #ffeaea; border-color: #e74c3c; }
+        .calendar-day.empty { border: none; cursor: default; }
+        .calendar-day .slots-indicator { font-size: 9px; color: #27ae60; margin-top: 2px; }
+        .calendar-day.full .slots-indicator { color: #e74c3c; }
+        .calendar-close { margin-top: 20px; width: 100%; padding: 15px; background: #95a5a6; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .calendar-close:hover { background: #7f8c8d; }
+        .confirm-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.7); z-index: 2000; justify-content: center; align-items: center; padding: 20px; }
+        .confirm-modal.show { display: flex; }
+        .confirm-content { background: white; border-radius: 20px; padding: 35px; max-width: 500px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); max-height: 90vh; overflow-y: auto; }
+        .confirm-title { font-size: 26px; font-weight: 900; color: #333; margin-bottom: 25px; text-align: center; }
+        .confirm-info { background: #f8f9fa; border-radius: 12px; padding: 20px; margin-bottom: 25px; }
+        .confirm-row { display: flex; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #e0e0e0; }
+        .confirm-row:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+        .confirm-label { font-weight: 700; color: #555; min-width: 100px; font-size: 15px; }
+        .confirm-value { color: #000; font-weight: 600; font-size: 15px; flex: 1; }
+        .confirm-buttons { display: flex; gap: 12px; }
+        .confirm-buttons button { flex: 1; padding: 16px; border: none; border-radius: 12px; font-size: 18px; font-weight: 900; cursor: pointer; transition: all 0.3s; }
+        .confirm-buttons .btn-no { background: #95a5a6; color: white; }
+        .confirm-buttons .btn-no:hover { background: #7f8c8d; }
+        .confirm-buttons .btn-yes { background: linear-gradient(135deg, #00AEEF 0%, #0088CC 100%); color: white; }
+        .confirm-buttons .btn-yes:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 174, 239, 0.4); }
+        .loading-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.9); z-index: 3000; justify-content: center; align-items: center; flex-direction: column; }
+        .loading-overlay.show { display: flex; }
+        .loading-spinner { width: 50px; height: 50px; border: 5px solid #e0e0e0; border-top-color: #00AEEF; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { margin-top: 20px; font-size: 18px; font-weight: 600; color: #333; }
+        
+        /* 주소 입력란 그리드 */
+        .address-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .address-full { grid-column: 1 / -1; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 style="font-size: 32px; font-weight: 900;">배관 스케일링 서비스 예약</h1>
+        </div>
+
+        <div class="form-container">
+            <div class="company-info">
+                <div class="company-info-title">📌 (주)홈케어 깨끗한집</div>
+                <div class="company-links">
+                    <a href="http://www.xn--9l0bs0bb58byrk.com/sub0101.php" target="_blank" class="company-link">🌐 회사 홈페이지</a>
+                    <a href="https://www.youtube.com/@%EA%B9%A8%EC%A7%91%EB%8B%A5%ED%84%B0" target="_blank" class="company-link">📺 유튜브 채널</a>
+                </div>
+                <div class="process-info">
+                    <div style="font-weight: 700; margin-bottom: 10px; font-size: 14px; color: #00AEEF;">🔧 난방/수도 배관 스케일링 방식</div>
+                    <div style="font-size: 11px; color: #666; margin-bottom: 10px; background: #e8f4f8; padding: 8px; border-radius: 6px;">
+                        <strong>특허 번호 제10-0885390호</strong> 획득<br>독자적인 친환경 장치 사용
+                    </div>
+                    <div class="process-step"><span class="step-num">1</span> <strong>이온화수기 사용</strong> - 자체 제작 이온화수기로 물(H₂O) 분자를 분해하여 강 알칼리 수소수와 오존수 생성</div>
+                    <div class="process-step"><span class="step-num">2</span> <strong>화학적 용해 (수소수)</strong> - 수소수가 배관 내 녹과 슬러지 분자를 만나 약 150배 팽창시켜 쉽게 박리</div>
+                    <div class="process-step"><span class="step-num">3</span> <strong>생물학적 살균 (오존수)</strong> - 오존수로 배관 표면 멸균, 항균·살균 효과로 배관 내부를 위생적으로 유지</div>
+                    <div class="process-step"><span class="step-num">4</span> <strong>저압 세척</strong> - 기존 수압(6~10bar)보다 낮은 4bar의 안전한 압력으로 배관 손상 없이 오염물 제거</div>
+                </div>
+            </div>
+
+            <div class="success-message" id="successMessage">✅ 예약 접수되었습니다!</div>
+
+            <div class="form-group">
+                <label>이름 <span class="required">*</span></label>
+                <input type="text" id="name" placeholder="홍길동">
+            </div>
+
+            <div class="form-group">
+                <label>전화번호 <span class="required">*</span></label>
+                <input type="tel" id="phone" placeholder="010-1234-5678" maxlength="13">
+            </div>
+
+            <div class="form-group">
+                <label>주소 기입란 (지역/아파트이름/동/호수) <span class="required">*</span></label>
+                <div class="address-grid">
+                    <input type="text" id="region" placeholder="지역 (예: 송파구)">
+                    <input type="text" id="aptName" placeholder="아파트 이름 (예: 충남아파트)">
+                    <input type="text" id="dong" placeholder="동 (예: 621동)">
+                    <input type="text" id="ho" placeholder="호수 (예: 1302호)">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label style="font-size: 16px; font-weight: 700; margin-bottom: 12px;">서비스 희망 날짜 <span class="required">*</span></label>
+                <div class="date-selector" id="dateSelector">
+                    <div class="date-selector-text date-selector-placeholder" id="dateDisplay">📅 날짜를 선택하세요</div>
+                </div>
+            </div>
+
+            <div class="form-group" id="timeOptionsContainer">
+                <label style="font-size: 16px; font-weight: 700; margin-bottom: 12px;">가능한 시간대 선택 (여러 개 선택 가능) <span class="required">*</span></label>
+                <div class="service-options" id="timeOptions">
+                    <div class="service-card" data-value="오전 9시 - 12시">
+                        <div class="service-content"><span class="service-name">오전 9시 - 12시</span></div>
+                        <span class="checkmark"></span>
+                    </div>
+                    <div class="service-card" data-value="오후 1시 - 4시">
+                        <div class="service-content"><span class="service-name">오후 1시 - 4시</span></div>
+                        <span class="checkmark"></span>
+                    </div>
+                    <div class="service-card" data-value="오후 4시 - 7시">
+                        <div class="service-content"><span class="service-name">오후 4시 - 7시</span></div>
+                        <span class="checkmark"></span>
+                    </div>
+                    <div class="service-card" data-value="종일 가능 (9시-7시)">
+                        <div class="service-content"><span class="service-name">⭐ 종일 가능 (9시-7시)</span></div>
+                        <span class="checkmark"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>아파트 평수 <span class="required">*</span></label>
+                <div class="service-options" id="sizeOptions">
+                    <div class="service-card" data-value="30평형(20평형 포함)">
+                        <div class="service-content"><span class="service-name">30평형 (20평형 포함)</span></div>
+                        <span class="checkmark"></span>
+                    </div>
+                    <div class="service-card" data-value="40평형">
+                        <div class="service-content"><span class="service-name">40평형</span></div>
+                        <span class="checkmark"></span>
+                    </div>
+                    <div class="service-card" data-value="50평형">
+                        <div class="service-content"><span class="service-name">50평형</span></div>
+                        <span class="checkmark"></span>
+                    </div>
+                    <div class="service-card" data-value="60평형">
+                        <div class="service-content"><span class="service-name">60평형</span></div>
+                        <span class="checkmark"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>서비스 종류 <span class="required">*</span></label>
+                <div class="service-options" id="serviceOptions">
+                    <p style="color: #888; font-size: 14px; margin-bottom: 10px;">먼저 아파트 평수를 선택해주세요</p>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label style="font-size: 16px; font-weight: 700; margin-bottom: 12px;">구분 <span class="required">*</span></label>
+                <div class="service-options" id="categoryOptions">
+                    <div class="service-card" data-value="개인">
+                        <div class="service-content">
+                            <span class="service-name">👤 개인</span>
+                        </div>
+                        <span class="checkmark"></span>
+                    </div>
+                    <div class="service-card" data-value="법인">
+                        <div class="service-content">
+                            <span class="service-name">🏢 법인 (세금계산서)</span>
+                        </div>
+                        <span class="checkmark"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label style="font-size: 16px; font-weight: 700; margin-bottom: 12px;">결제 방법 <span class="required">*</span></label>
+                <div class="service-options" id="paymentOptions">
+                    <div class="service-card" data-value="현금영수증" data-vat="true">
+                        <div class="service-content">
+                            <span class="service-name">💵 현금영수증</span>
+                            <span style="font-size: 12px; color: #e74c3c; font-weight: 600;">+10% 부가세</span>
+                        </div>
+                        <span class="checkmark"></span>
+                    </div>
+                    <div class="service-card" data-value="카드" data-vat="true">
+                        <div class="service-content">
+                            <span class="service-name">💳 카드</span>
+                            <span style="font-size: 12px; color: #e74c3c; font-weight: 600;">+10% 부가세</span>
+                        </div>
+                        <span class="checkmark"></span>
+                    </div>
+                    <div class="service-card" data-value="계좌이체" data-vat="false">
+                        <div class="service-content">
+                            <span class="service-name">🏦 계좌이체</span>
+                            <span style="font-size: 12px; color: #27ae60; font-weight: 600;">부가세 없음</span>
+                        </div>
+                        <span class="checkmark"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="price-summary" id="priceSummary" style="display: none;">
+                <div class="price-row">
+                    <span class="price-label">서비스 금액</span>
+                    <span class="price-value" id="basePrice">0원</span>
+                </div>
+                <div class="price-row" id="vatRow" style="display: none;">
+                    <span class="price-label">부가세 (10%)</span>
+                    <span class="price-value" id="vatPrice">0원</span>
+                </div>
+                <div class="price-row">
+                    <span class="price-label">총 결제예정금액</span>
+                    <span class="price-value" id="totalPrice">0원</span>
+                </div>
+            </div>
+
+            <button class="submit-btn" id="submitBtn" type="button">예약하기</button>
+        </div>
+    </div>
+
+    <div class="confirm-modal" id="confirmModal">
+        <div class="confirm-content">
+            <div class="confirm-title">📋 입력하신 정보가 맞나요?</div>
+            <div class="confirm-info" id="confirmInfo"></div>
+            <div class="confirm-buttons">
+                <button class="btn-no" onclick="closeConfirmModal()">아니오</button>
+                <button class="btn-yes" onclick="confirmBooking()">예, 접수합니다</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="calendar-modal" id="calendarModal">
+        <div class="calendar-container">
+            <div class="calendar-header">
+                <button class="calendar-nav-btn" id="prevMonth">◀</button>
+                <div class="calendar-title" id="calendarTitle">2024년 1월</div>
+                <button class="calendar-nav-btn" id="nextMonth">▶</button>
+            </div>
+            <div class="calendar-weekdays">
+                <div class="calendar-weekday" style="color: #e74c3c;">일</div>
+                <div class="calendar-weekday">월</div>
+                <div class="calendar-weekday">화</div>
+                <div class="calendar-weekday">수</div>
+                <div class="calendar-weekday">목</div>
+                <div class="calendar-weekday">금</div>
+                <div class="calendar-weekday" style="color: #3498db;">토</div>
+            </div>
+            <div class="calendar-days" id="calendarDays"></div>
+            <button class="calendar-close" id="closeCalendar">닫기</button>
+        </div>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">예약 접수 중...</div>
+    </div>
+
+    <script>
+        // ===== 기본 설정 =====
+        const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzJBUlN4ZYfjvDYEjxlLpKuT3VJXNgz5JOilnlTKW6FQ6cRSc26MN4MqLqaVrS6n5bW/exec';
+        
+        // 기본 가격 (fallback)
+        const defaultPrices = {
+            '30평형(20평형 포함)': { '난방': 120000, '수도': 120000, '난방+수도': 150000 },
+            '40평형': { '난방': 140000, '수도': 140000, '난방+수도': 180000 },
+            '50평형': { '난방': 160000, '수도': 160000, '난방+수도': 200000 },
+            '60평형': { '난방': 180000, '수도': 180000, '난방+수도': 220000 }
+        };
+
+        let apartmentPrices = []; // 아파트별 가격 데이터
+        let currentDate = new Date();
+        let selectedDate = null;
+        let managerSchedules = [];
+        let selectedTimeSlots = [];
+        let selectedSize = null;
+        let selectedService = null;
+        let selectedCategory = null;
+        let selectedPayment = null;
+
+        // ===== 초기화 =====
+        document.addEventListener('DOMContentLoaded', function() {
+            loadManagerSchedules();
+            loadApartmentPrices();
+            setupEventListeners();
+            formatPhoneInput();
+            
+            // 0.5초마다 실시간 갱신
+            setInterval(loadApartmentPrices, 500);
+        });
+
+        function setupEventListeners() {
+            document.getElementById('dateSelector').addEventListener('click', openCalendar);
+            document.getElementById('closeCalendar').addEventListener('click', closeCalendar);
+            document.getElementById('prevMonth').addEventListener('click', () => changeMonth(-1));
+            document.getElementById('nextMonth').addEventListener('click', () => changeMonth(1));
+            document.getElementById('submitBtn').addEventListener('click', validateAndShowConfirm);
+
+            setupSingleSelect('sizeOptions', (value) => {
+                selectedSize = value;
+                updateServiceOptions();
+                updatePrice();
+            });
+
+            setupSingleSelect('serviceOptions', (value) => {
+                selectedService = value;
+                updatePrice();
+            });
+
+            setupSingleSelect('categoryOptions', (value) => {
+                selectedCategory = value;
+            });
+
+            setupSingleSelect('paymentOptions', (value, element) => {
+                selectedPayment = value;
+                updatePrice();
+            });
+
+            setupMultiSelect('timeOptions', (values) => {
+                selectedTimeSlots = values;
+            });
+            
+            // 아파트명 입력 시 가격 업데이트
+            document.getElementById('aptName').addEventListener('input', () => {
+                if (selectedSize && selectedService) {
+                    updateServiceOptions();
+                    updatePrice();
+                }
+            });
+        }
+
+        function setupSingleSelect(containerId, callback) {
+            const container = document.getElementById(containerId);
+            container.addEventListener('click', function(e) {
+                const card = e.target.closest('.service-card');
+                if (!card || card.classList.contains('disabled')) return;
+                
+                container.querySelectorAll('.service-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                callback(card.dataset.value, card);
+            });
+        }
+
+        function setupMultiSelect(containerId, callback) {
+            const container = document.getElementById(containerId);
+            container.addEventListener('click', function(e) {
+                const card = e.target.closest('.service-card');
+                if (!card || card.classList.contains('disabled')) return;
+                
+                const allDayCard = container.querySelector('[data-value="종일 가능 (9시-7시)"]');
+                
+                if (card.dataset.value === '종일 가능 (9시-7시)') {
+                    container.querySelectorAll('.service-card').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                } else {
+                    if (allDayCard) allDayCard.classList.remove('selected');
+                    card.classList.toggle('selected');
+                }
+                
+                const selected = Array.from(container.querySelectorAll('.service-card.selected')).map(c => c.dataset.value);
+                callback(selected);
+            });
+        }
+
+        function formatPhoneInput() {
+            const phoneInput = document.getElementById('phone');
+            phoneInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/[^\d]/g, '');
+                if (value.length > 3 && value.length <= 7) {
+                    value = value.slice(0, 3) + '-' + value.slice(3);
+                } else if (value.length > 7) {
+                    value = value.slice(0, 3) + '-' + value.slice(3, 7) + '-' + value.slice(7, 11);
+                }
+                e.target.value = value;
+            });
+        }
+
+        // ===== 스케줄 로딩 =====
+        async function loadManagerSchedules() {
+            try {
+                const response = await fetch(`${SHEET_URL}?action=getManagerSchedules`);
+                const data = await response.json();
+                if (data.success) {
+                    managerSchedules = data.schedules || [];
+                }
+            } catch (error) {
+                // Google Apps Script 연결 전에는 조용히 무시
+                managerSchedules = [];
+            }
+        }
+
+        // ===== 아파트 가격 로드 =====
+        async function loadApartmentPrices() {
+            try {
+                const response = await fetch(`${SHEET_URL}?action=getApartmentPrices`);
+                const data = await response.json();
+                if (data.success) {
+                    apartmentPrices = data.apartments || [];
+                }
+            } catch (error) {
+                // Google Apps Script 연결 전에는 조용히 무시
+                apartmentPrices = [];
+            }
+        }
+
+        // ===== 키워드 매칭으로 아파트 찾기 =====
+        function findApartmentByKeyword(inputText) {
+            if (!inputText) return null;
+            
+            const searchText = inputText.toLowerCase().trim();
+            
+            for (let apt of apartmentPrices) {
+                if (!apt.keywords) continue;
+                
+                const keywords = apt.keywords.toLowerCase().split(',').map(k => k.trim());
+                
+                for (let keyword of keywords) {
+                    if (searchText.includes(keyword) || keyword.includes(searchText)) {
+                        return apt;
+                    }
+                }
+            }
+            
+            return null;
+        }
+
+        // ===== 가격 가져오기 (아파트별 또는 기본) =====
+        function getPrice(size, service) {
+            const aptName = document.getElementById('aptName').value.trim();
+            const matchedApt = findApartmentByKeyword(aptName);
+            
+            if (matchedApt) {
+                // 매칭된 아파트의 가격 사용
+                const sizeNum = size.match(/\d+/)[0]; // '30평형(20평형 포함)' -> '30'
+                const priceKey = `price${sizeNum}${service === '난방' ? 'heating' : service === '수도' ? 'water' : 'both'}`;
+                return matchedApt[priceKey] || defaultPrices[size][service];
+            }
+            
+            // 매칭 안되면 기본 가격 사용
+            return defaultPrices[size][service];
+        }
+
+        // ===== 캘린더 =====
+        function openCalendar() {
+            document.getElementById('calendarModal').classList.add('show');
+            renderCalendar();
+        }
+
+        function closeCalendar() {
+            document.getElementById('calendarModal').classList.remove('show');
+        }
+
+        function changeMonth(delta) {
+            currentDate.setMonth(currentDate.getMonth() + delta);
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            document.getElementById('calendarTitle').textContent = `${year}년 ${month + 1}월`;
+            
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const startingDayOfWeek = firstDay.getDay();
+            const monthLength = lastDay.getDate();
+            
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            let html = '';
+            
+            for (let i = 0; i < startingDayOfWeek; i++) {
+                html += '<div class="calendar-day empty"></div>';
+            }
+            
+            for (let day = 1; day <= monthLength; day++) {
+                const currentDateObj = new Date(year, month, day);
+                currentDateObj.setHours(0, 0, 0, 0);
+                
+                const isToday = currentDateObj.getTime() === today.getTime();
+                const isPast = currentDateObj < today;
+                const isSelected = selectedDate && selectedDate.getTime() === currentDateObj.getTime();
+                
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const availableSlots = getAvailableSlots(dateStr);
+                const isFull = availableSlots === 0;
+                
+                let classes = ['calendar-day'];
+                if (isToday) classes.push('today');
+                if (isPast) classes.push('disabled');
+                if (isSelected) classes.push('selected');
+                if (isFull && !isPast) classes.push('full');
+                
+                let slotsText = '';
+                if (!isPast && !isFull) {
+                    slotsText = `<div class="slots-indicator">${availableSlots}자리</div>`;
+                } else if (isFull) {
+                    slotsText = `<div class="slots-indicator">마감</div>`;
+                }
+                
+                html += `<div class="${classes.join(' ')}" data-date="${dateStr}" onclick="selectDate('${dateStr}')">${day}${slotsText}</div>`;
+            }
+            
+            document.getElementById('calendarDays').innerHTML = html;
+        }
+
+        function getAvailableSlots(dateStr) {
+            const schedules = managerSchedules.filter(s => s.date === dateStr && s.status === '대기중');
+            return schedules.length;
+        }
+
+        function selectDate(dateStr) {
+            const dateObj = new Date(dateStr + 'T00:00:00');
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            if (dateObj < today) return;
+            
+            const availableSlots = getAvailableSlots(dateStr);
+            if (availableSlots === 0) {
+                alert('해당 날짜는 예약이 마감되었습니다.');
+                return;
+            }
+            
+            selectedDate = dateObj;
+            const displayDate = `${dateObj.getFullYear()}년 ${dateObj.getMonth() + 1}월 ${dateObj.getDate()}일`;
+            
+            document.getElementById('dateDisplay').textContent = displayDate;
+            document.getElementById('dateDisplay').classList.remove('date-selector-placeholder');
+            
+            closeCalendar();
+        }
+
+        // ===== 서비스 옵션 업데이트 =====
+        function updateServiceOptions() {
+            const container = document.getElementById('serviceOptions');
+            if (!selectedSize) {
+                container.innerHTML = '<p style="color: #888; font-size: 14px; margin-bottom: 10px;">먼저 아파트 평수를 선택해주세요</p>';
+                return;
+            }
+
+            const serviceTypes = ['난방', '수도', '난방+수도'];
+            let html = '';
+            
+            serviceTypes.forEach(service => {
+                const price = getPrice(selectedSize, service);
+                html += `
+                    <div class="service-card" data-value="${service}">
+                        <div class="service-content">
+                            <span class="service-name">${service}</span>
+                            <span style="font-size: 14px; color: #00AEEF; font-weight: 600;">${price.toLocaleString()}원</span>
+                        </div>
+                        <span class="checkmark"></span>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            selectedService = null;
+        }
+
+        // ===== 가격 계산 =====
+        function updatePrice() {
+            const summary = document.getElementById('priceSummary');
+            
+            if (!selectedSize || !selectedService || !selectedPayment) {
+                summary.style.display = 'none';
+                return;
+            }
+
+            const basePrice = getPrice(selectedSize, selectedService);
+            const paymentCard = document.querySelector(`#paymentOptions .service-card[data-value="${selectedPayment}"]`);
+            const hasVAT = paymentCard && paymentCard.dataset.vat === 'true';
+            
+            const vatAmount = hasVAT ? Math.round(basePrice * 0.1) : 0;
+            const totalPrice = basePrice + vatAmount;
+            
+            document.getElementById('basePrice').textContent = basePrice.toLocaleString() + '원';
+            document.getElementById('vatPrice').textContent = vatAmount.toLocaleString() + '원';
+            document.getElementById('totalPrice').textContent = totalPrice.toLocaleString() + '원';
+            
+            document.getElementById('vatRow').style.display = hasVAT ? 'flex' : 'none';
+            summary.style.display = 'block';
+        }
+
+        // ===== 유효성 검사 및 확인 =====
+        function validateAndShowConfirm() {
+            const name = document.getElementById('name').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const region = document.getElementById('region').value.trim();
+            const aptName = document.getElementById('aptName').value.trim();
+            const dong = document.getElementById('dong').value.trim();
+            const ho = document.getElementById('ho').value.trim();
+
+            if (!name) return alert('이름을 입력해주세요.');
+            if (!phone) return alert('전화번호를 입력해주세요.');
+            if (phone.length < 12) return alert('전화번호를 정확히 입력해주세요.');
+            if (!region) return alert('지역을 입력해주세요.');
+            if (!aptName) return alert('아파트 이름을 입력해주세요.');
+            if (!dong) return alert('동을 입력해주세요.');
+            if (!ho) return alert('호수를 입력해주세요.');
+            if (!selectedDate) return alert('서비스 날짜를 선택해주세요.');
+            if (selectedTimeSlots.length === 0) return alert('가능한 시간대를 선택해주세요.');
+            if (!selectedSize) return alert('아파트 평수를 선택해주세요.');
+            if (!selectedService) return alert('서비스 종류를 선택해주세요.');
+            if (!selectedCategory) return alert('구분(법인/개인)을 선택해주세요.');
+            if (!selectedPayment) return alert('결제 방법을 선택해주세요.');
+
+            showConfirmModal();
+        }
+
+        function showConfirmModal() {
+            const name = document.getElementById('name').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const region = document.getElementById('region').value.trim();
+            const aptName = document.getElementById('aptName').value.trim();
+            const dong = document.getElementById('dong').value.trim();
+            const ho = document.getElementById('ho').value.trim();
+            const address = `${region} ${aptName} ${dong} ${ho}`;
+            
+            const displayDate = `${selectedDate.getFullYear()}년 ${selectedDate.getMonth() + 1}월 ${selectedDate.getDate()}일`;
+            
+            const basePrice = getPrice(selectedSize, selectedService);
+            const paymentCard = document.querySelector(`#paymentOptions .service-card[data-value="${selectedPayment}"]`);
+            const hasVAT = paymentCard && paymentCard.dataset.vat === 'true';
+            const vatAmount = hasVAT ? Math.round(basePrice * 0.1) : 0;
+            const totalPrice = basePrice + vatAmount;
+
+            let html = `
+                <div class="confirm-row"><div class="confirm-label">이름</div><div class="confirm-value">${name}</div></div>
+                <div class="confirm-row"><div class="confirm-label">전화번호</div><div class="confirm-value">${phone}</div></div>
+                <div class="confirm-row"><div class="confirm-label">주소</div><div class="confirm-value">${address}</div></div>
+                <div class="confirm-row"><div class="confirm-label">희망 날짜</div><div class="confirm-value">${displayDate}</div></div>
+                <div class="confirm-row"><div class="confirm-label">가능 시간</div><div class="confirm-value">${selectedTimeSlots.join(', ')}</div></div>
+                <div class="confirm-row"><div class="confirm-label">평수</div><div class="confirm-value">${selectedSize}</div></div>
+                <div class="confirm-row"><div class="confirm-label">서비스</div><div class="confirm-value">${selectedService}</div></div>
+                <div class="confirm-row"><div class="confirm-label">구분</div><div class="confirm-value">${selectedCategory}</div></div>
+                <div class="confirm-row"><div class="confirm-label">결제방법</div><div class="confirm-value">${selectedPayment}</div></div>
+                <div class="confirm-row"><div class="confirm-label">서비스 금액</div><div class="confirm-value">${basePrice.toLocaleString()}원</div></div>
+            `;
+            
+            if (hasVAT) {
+                html += `<div class="confirm-row"><div class="confirm-label">부가세(10%)</div><div class="confirm-value">${vatAmount.toLocaleString()}원</div></div>`;
+            }
+            
+            html += `<div class="confirm-row"><div class="confirm-label" style="color: #00AEEF;">총 결제금액</div><div class="confirm-value" style="color: #00AEEF; font-size: 22px;">${totalPrice.toLocaleString()}원</div></div>`;
+
+            document.getElementById('confirmInfo').innerHTML = html;
+            document.getElementById('confirmModal').classList.add('show');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.remove('show');
+        }
+
+        // ===== 예약 제출 =====
+        async function confirmBooking() {
+            closeConfirmModal();
+            document.getElementById('loadingOverlay').classList.add('show');
+
+            const name = document.getElementById('name').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const region = document.getElementById('region').value.trim();
+            const aptName = document.getElementById('aptName').value.trim();
+            const dong = document.getElementById('dong').value.trim();
+            const ho = document.getElementById('ho').value.trim();
+            const address = `${region} ${aptName} ${dong} ${ho}`;
+            
+            const dateStr = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, '0')}-${String(selectedDate.getDate()).padStart(2, '0')}`;
+            
+            const basePrice = getPrice(selectedSize, selectedService);
+            const paymentCard = document.querySelector(`#paymentOptions .service-card[data-value="${selectedPayment}"]`);
+            const hasVAT = paymentCard && paymentCard.dataset.vat === 'true';
+            const vatAmount = hasVAT ? Math.round(basePrice * 0.1) : 0;
+            const totalPrice = basePrice + vatAmount;
+
+            const bookingData = {
+                action: 'addBooking',
+                name: name,
+                phone: phone,
+                address: address,
+                date: dateStr,
+                timeSlots: selectedTimeSlots.join(', '),
+                size: selectedSize,
+                service: selectedService,
+                category: selectedCategory,
+                payment: selectedPayment,
+                price: totalPrice
+            };
+
+            try {
+                const response = await fetch(SHEET_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(bookingData)
+                });
+
+                setTimeout(() => {
+                    document.getElementById('loadingOverlay').classList.remove('show');
+                    document.getElementById('successMessage').classList.add('show');
+                    
+                    setTimeout(() => {
+                        document.getElementById('successMessage').classList.remove('show');
+                        resetForm();
+                    }, 3000);
+                }, 1500);
+
+            } catch (error) {
+                console.error('예약 실패:', error);
+                document.getElementById('loadingOverlay').classList.remove('show');
+                alert('예약 중 오류가 발생했습니다. 다시 시도해주세요.');
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('name').value = '';
+            document.getElementById('phone').value = '';
+            document.getElementById('region').value = '';
+            document.getElementById('aptName').value = '';
+            document.getElementById('dong').value = '';
+            document.getElementById('ho').value = '';
+            document.getElementById('dateDisplay').textContent = '📅 날짜를 선택하세요';
+            document.getElementById('dateDisplay').classList.add('date-selector-placeholder');
+            
+            document.querySelectorAll('.service-card').forEach(card => card.classList.remove('selected'));
+            
+            selectedDate = null;
+            selectedTimeSlots = [];
+            selectedSize = null;
+            selectedService = null;
+            selectedCategory = null;
+            selectedPayment = null;
+            
+            document.getElementById('priceSummary').style.display = 'none';
+            updateServiceOptions();
+        }
+    </script>
+</body>
+</html>
